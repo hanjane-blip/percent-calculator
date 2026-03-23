@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALO — % Change</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200;0,300;0,400;1,200;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:       #F5F1E9;
+      --warm-white:  #FAF8F3;
+      --stone:       #C9C0B2;
+      --taupe:       #9B8F80;
+      --bark:        #6B5F50;
+      --dark:        #27231C;
+      --positive:    #4A6E4E;
+      --negative:    #8B4240;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* ── header ── */
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 3.2rem;
+    }
+
+    .headline {
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-weight: 200;
+      font-size: clamp(2.6rem, 8vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.55rem;
+    }
+    .headline em {
+      font-style: italic;
+      color: var(--taupe);
+    }
+
+    .sub {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--stone);
+      margin-bottom: 3.8rem;
+    }
+
+    /* ── inputs ── */
+    .field { margin-bottom: 2.2rem; }
+
+    .field-label {
+      display: block;
+      font-size: 9.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 0.8rem;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--warm-white);
+      border: 1px solid var(--stone);
+      border-radius: 4px;
+      padding: 1rem 1.2rem;
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--dark);
+      outline: none;
+      transition: border-color 0.25s, background 0.25s;
+      -moz-appearance: textfield;
+    }
+    .field input::-webkit-inner-spin-button,
+    .field input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .field input::placeholder { color: var(--stone); }
+    .field input:hover { border-color: var(--taupe); }
+    .field input:focus { border-color: var(--dark); background: #fff; }
+
+    /* ── arrow divider ── */
+    .arrow-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: -0.4rem 0 2.2rem;
+      color: var(--stone);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+    }
+    .arrow-row::before, .arrow-row::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--stone);
+      opacity: 0.45;
+    }
+    .arrow-row span {
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--taupe);
+    }
+
+    /* ── button ── */
+    .btn-calc {
+      width: 100%;
+      background: var(--dark);
+      color: var(--cream);
+      border: none;
+      padding: 1.05rem;
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+    .btn-calc:hover  { background: var(--bark); }
+    .btn-calc:active { transform: scaleX(0.985); }
+
+    /* ── result panel ── */
+    .result {
+      margin-top: 3.5rem;
+      border-top: 1px solid var(--stone);
+      padding-top: 2.6rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+    .result.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .res-label {
+      font-size: 9.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 0.9rem;
+    }
+
+    .res-big {
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-size: clamp(3.8rem, 14vw, 5.8rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      transition: color 0.4s;
+    }
+    .res-big.up   { color: var(--positive); }
+    .res-big.down { color: var(--negative); }
+    .res-big.zero { color: var(--bark); }
+
+    .trend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 0.7rem;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--taupe);
+    }
+    .trend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      transition: background 0.4s;
+    }
+    .trend-badge.up   { color: var(--positive); }
+    .trend-badge.down { color: var(--negative); }
+
+    /* ── meta row ── */
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.2rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0,0,0,0.07);
+    }
+
+    .meta-label {
+      font-size: 9.5px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--taupe);
+      margin-bottom: 0.4rem;
+    }
+
+    .meta-val {
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 300;
+      line-height: 1.2;
+    }
+
+    /* ── reset ── */
+    .btn-reset {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-top: 2.2rem;
+      font-family: 'proxima-nova', 'Proxima Nova', 'Nunito', sans-serif;
+      font-size: 9.5px;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--stone);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      transition: color 0.2s;
+    }
+    .btn-reset:hover { color: var(--dark); }
+
+    /* ── footer ── */
+    .footer {
+      margin-top: 5rem;
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--stone);
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Alo &nbsp;/&nbsp; Tools</p>
+
+  <h1 class="headline">Percentage<br><em>Change</em></h1>
+  <p class="sub">From one value to another</p>
+
+  <div class="field">
+    <label class="field-label">From — original value</label>
+    <input type="number" id="fromVal" placeholder="0" autocomplete="off" />
+  </div>
+
+  <div class="arrow-row"><span>to</span></div>
+
+  <div class="field">
+    <label class="field-label">To — new value</label>
+    <input type="number" id="toVal" placeholder="0" autocomplete="off" />
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">Calculate</button>
+
+  <div class="result" id="result">
+
+    <p class="res-label">Percentage change</p>
+    <div class="res-big" id="resBig">—</div>
+    <div class="trend-badge" id="trendBadge">
+      <span class="trend-dot"></span>
+      <span id="trendText">—</span>
+    </div>
+
+    <div class="meta">
+      <div>
+        <p class="meta-label">Difference</p>
+        <p class="meta-val" id="metaDiff">—</p>
+      </div>
+      <div>
+        <p class="meta-label">Ratio</p>
+        <p class="meta-val" id="metaRatio">—</p>
+      </div>
+      <div>
+        <p class="meta-label">Factor</p>
+        <p class="meta-val" id="metaFactor">—</p>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">Clear &amp; reset</button>
+  </div>
+
+  <p class="footer">Alo Yoga &nbsp;&copy; 2025</p>
+</div>
+
+<script>
+  function fmt(n, decimals) {
+    return n.toLocaleString(undefined, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function calculate() {
+    const from = parseFloat(document.getElementById('fromVal').value);
+    const to   = parseFloat(document.getElementById('toVal').value);
+
+    if (isNaN(from) || isNaN(to)) return;
+
+    const resultEl  = document.getElementById('result');
+    const resBig    = document.getElementById('resBig');
+    const trendBadge = document.getElementById('trendBadge');
+    const trendText  = document.getElementById('trendText');
+
+    let pct, diff, ratio, factor;
+
+    diff   = to - from;
+    ratio  = from !== 0 ? to / from : null;
+    factor = ratio;
+
+    if (from === 0) {
+      resBig.textContent = to === 0 ? '0%' : '—';
+      resBig.className = 'res-big zero';
+      trendBadge.className = 'trend-badge zero';
+      trendText.textContent = from === 0 && to !== 0 ? 'Undefined (from zero)' : 'No change';
+      document.getElementById('metaDiff').textContent   = fmt(diff, 2);
+      document.getElementById('metaRatio').textContent  = '—';
+      document.getElementById('metaFactor').textContent = '—';
+    } else {
+      pct = ((to - from) / Math.abs(from)) * 100;
+      const isUp   = pct > 0;
+      const isZero = pct === 0;
+
+      resBig.textContent = (isUp ? '+' : '') + pct.toFixed(2) + '%';
+      resBig.className   = 'res-big ' + (isZero ? 'zero' : isUp ? 'up' : 'down');
+
+      trendBadge.className = 'trend-badge ' + (isZero ? '' : isUp ? 'up' : 'down');
+      trendText.textContent = isZero ? 'No change' : isUp ? 'Increase' : 'Decrease';
+
+      document.getElementById('metaDiff').textContent   = (diff >= 0 ? '+' : '') + fmt(diff, 2);
+      document.getElementById('metaRatio').textContent  = fmt(ratio, 4);
+      document.getElementById('metaFactor').textContent = fmt(factor, 2) + 'x';
+    }
+
+    resultEl.classList.add('show');
+  }
+
+  function reset() {
+    document.getElementById('fromVal').value = '';
+    document.getElementById('toVal').value   = '';
+    document.getElementById('result').classList.remove('show');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
